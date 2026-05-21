@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arbre Décisionnel - Douleurs Cervicales</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen flex flex-col justify-between text-gray-800">
+
+    <header class="bg-slate-900 text-white py-6 px-4 text-center shadow-md">
+        <h1 class="text-2xl md:text-3xl font-bold uppercase tracking-wide">Arbre Décisionnel — Douleurs Cervicales</h1>
+        <p class="text-slate-400 text-sm mt-1">Aide à l'orientation dans l'application</p>
+    </header>
+
+    <main class="flex-grow container mx-auto max-w-2xl px-4 py-8 flex flex-col justify-center">
+        
+        <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 border border-gray-100 transition-all duration-300">
+            
+            <div id="quiz-container">
+                </div>
+
+            <div id="restart-container" class="mt-8 pt-6 border-t border-gray-100 hidden text-center">
+                <button onclick="restartApp()" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    Recommencer le questionnaire
+                </button>
+            </div>
+
+        </div>
+
+        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl flex gap-3">
+            <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+            <div class="text-xs text-blue-900 leading-relaxed">
+                <strong class="block mb-1">INFORMATIONS IMPORTANTES :</strong>
+                Cet outil d'aide à la décision est basé sur les recommandations générales pour les douleurs cervicales non spécifiques. Il ne remplace pas l'évaluation ou un avis médical d'un professionnel de santé. En cas de doute ou si vos symptômes s'aggravent, consultez rapidement.
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-gray-100 text-center py-4 text-xs text-gray-500 border-t border-gray-200">
+        L'application ne remplace pas un avis médical.
+    </footer>
+
+    <script>
+        // Configuration des étapes de l'arbre décisionnel
+        const steps = {
+            start: {
+                type: "question",
+                title: "Vous avez des douleurs au niveau du cou (cervicales) ?",
+                description: "Commençons l'orientation pour évaluer votre situation.",
+                options: [
+                    { text: "Oui, j'ai des douleurs", nextStep: "step1" }
+                ]
+            },
+            step1: {
+                type: "question",
+                title: "1. Signes d'alerte ?",
+                description: "Présentez-vous l'un des symptômes suivants ?<br><br><ul class='list-disc list-inside space-y-1 text-left max-w-md mx-auto text-sm text-red-900 bg-red-50 p-4 rounded-lg border border-red-200'><li>Traumatise important, fièvre</li><li>Perte de force ou de sensibilité dans les bras ou les jambes</li><li>Troubles de l'équilibre ou de la marche</li><li>Perte de contrôle sphinctérien</li><li>Perte de poids inexpliquée, antécédent de cancer</li><li>Douleurs la nuit non soulagées au repos</li></ul>",
+                options: [
+                    { text: "Oui", nextStep: "result_urgency" },
+                    { text: "Non", nextStep: "step2" }
+                ]
+            },
+            step2: {
+                type: "question",
+                title: "2. Douleur récente (< 6 semaines) ?",
+                description: "Votre douleur est-elle apparue il y a moins de 6 semaines ?",
+                options: [
+                    { text: "Oui", nextStep: "step3" },
+                    { text: "Non", nextStep: "step4" }
+                ]
+            },
+            step3: {
+                type: "question",
+                title: "3. Douleur avec impact important sur votre quotidien ?",
+                description: "Douleur intense (≥ 7/10), qui ne diminue pas après quelques jours, ou qui vous empêche de réaliser vos activités habituelles (travail, sommeil, loisirs...) ?",
+                options: [
+                    { text: "Oui", nextStep: "result_pro_sante_1" },
+                    { text: "Non", nextStep: "result_autonome" }
+                ]
+            },
+            step4: {
+                type: "question",
+                title: "4. Douleur chronique (≥ 3 mois) ?",
+                description: "Votre douleur est-elle présente depuis plus de 3 mois ?",
+                options: [
+                    { text: "Oui", nextStep: "result_pro_sante_2" },
+                    { text: "Non", nextStep: "result_autonome" } // Moins de 3 mois mais plus de 6 semaines (entre 6 sem et 3 mois) non intense -> mène vers autonome selon le tracé rouge
+                ]
+            },
+            
+            // Résultats terminaux
+            result_urgency: {
+                type: "result",
+                style: "danger",
+                icon: "ambulance",
+                title: "CONSULTER EN URGENCE",
+                text: "Consultez immédiatement un médecin ou rendez-vous aux urgences.<br><br><strong>L'application ne remplace pas un avis médical.</strong>"
+            },
+            result_pro_sante_1: {
+                type: "result",
+                style: "warning",
+                icon: "user-check",
+                title: "CONSULTER UN PROFESSIONNEL DE SANTÉ",
+                text: "Consultez un professionnel de santé (médecin, kinésithérapeute...) pour évaluer votre situation et recevoir un traitement adapté."
+            },
+            result_pro_sante_2: {
+                type: "result",
+                style: "warning",
+                icon: "user-check",
+                title: "CONSULTER UN PROFESSIONNEL DE SANTÉ",
+                text: "Consultez un médecin généraliste, kinésithérapeute ou ostéopathe pour un bilan et une prise en charge adaptée."
+            },
+            result_autonome: {
+                type: "result",
+                style: "success",
+                icon: "accessibility",
+                title: "PRISE EN CHARGE AUTONOME AVEC L'APPLICATION",
+                text: "Vos symptômes ne présentent pas de signe de gravité et semblent bénins.<br><br>L'application peut vous aider avec :<ul class='list-disc list-inside mt-2 space-y-1 text-left inline-block'><li>des conseils</li><li>des exercices adaptés</li><li>des recommandations posturales</li><li>un suivi de votre évolution</li></ul><br><br><span class='text-sm block mt-2 text-emerald-800 font-medium'>Surveillez l'évolution de vos symptômes. Si votre état s'aggrave ou ne s'améliore pas dans les prochains jours/semaines, consultez un professionnel de santé.</span>"
+            }
+        };
+
+        let currentStep = "start";
+
+        function renderStep() {
+            const container = document.getElementById("quiz-container");
+            const restartContainer = document.getElementById("restart-container");
+            const stepData = steps[currentStep];
+
+            // Gérer la visibilité du bouton recommencer
+            if (currentStep === "start") {
+                restartContainer.classList.add("hidden");
+            } else {
+                restartContainer.classList.remove("hidden");
+            }
+
+            // Rendu pour une Question
+            if (stepData.type === "question") {
+                container.innerHTML = `
+                    <div class="text-center animate-fade-in">
+                        <h2 class="text-xl md:text-2xl font-bold text-slate-800 mb-4">${stepData.title}</h2>
+                        <div class="text-gray-600 mb-8 leading-relaxed">${stepData.description}</div>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                            ${stepData.options.map(opt => `
+                                <button onclick="goToStep('${opt.nextStep}')" class="w-full sm:w-auto min-w-[150px] px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer text-center">
+                                    ${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } 
+            // Rendu pour un Résultat Terminal
+            else if (stepData.type === "result") {
+                let cardClasses = "";
+                let titleClasses = "";
+                let iconColor = "";
+
+                if (stepData.style === "danger") {
+                    cardClasses = "bg-red-50 border-2 border-red-500 text-red-900";
+                    titleClasses = "text-red-600 font-black";
+                    iconColor = "text-red-500";
+                } else if (stepData.style === "warning") {
+                    cardClasses = "bg-amber-50 border-2 border-amber-500 text-amber-900";
+                    titleClasses = "text-amber-600 font-black";
+                    iconColor = "text-amber-500";
+                } else if (stepData.style === "success") {
+                    cardClasses = "bg-emerald-50 border-2 border-emerald-500 text-emerald-900";
+                    titleClasses = "text-emerald-600 font-black";
+                    iconColor = "text-emerald-500";
+                }
+
+                container.innerHTML = `
+                    <div class="p-6 rounded-xl text-center ${cardClasses} animate-bounce-short">
+                        <div class="flex justify-center mb-4">
+                            <i data-lucide="${stepData.icon}" class="w-16 h-16 ${iconColor}"></i>
+                        </div>
+                        <h2 class="text-xl md:text-2xl uppercase tracking-wider mb-4 ${titleClasses}">${stepData.title}</h2>
+                        <div class="text-base md:text-lg leading-relaxed">${stepData.text}</div>
+                    </div>
+                `;
+            }
+
+            // Rafraîchir les icônes Lucide après injection du HTML
+            lucide.createIcons();
+        }
+
+        function goToStep(stepKey) {
+            currentStep = stepKey;
+            renderStep();
+        }
+
+        function restartApp() {
+            currentStep = "start";
+            renderStep();
+        }
+
+        // Initialisation au chargement de la page
+        document.addEventListener("DOMContentLoaded", () => {
+            renderStep();
+        });
+    </script>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</body>
+</html>
+
